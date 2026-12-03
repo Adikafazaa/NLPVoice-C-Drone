@@ -1,4 +1,4 @@
-# Dokumen Perancangan Awal — Modul `telegram_audio`
+ # Dokumen Perancangan Awal — Modul `telegram_audio`
 
 > **Proyek:** Integrasi Voice Recognition & Artificial Intelligence pada Drone (`NLPVoice-C-Drone`)  
 > **Mata Kuliah:** Praktikum Pemrograman Dasar — Prodi Informatika, FTI ITENAS Bandung (2026)  
