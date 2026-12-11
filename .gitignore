@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Model ONNX/bobot besar tidak di-commit
+*.onnx
+*.bin
+models/
+
+# Rahasia Telegram
+.env
+*.session
