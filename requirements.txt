@@ -1,10 +1,13 @@
+# Target: Python >= 3.10, Raspberry Pi 5 (aarch64)
+
 # Bagian Adika (audio_io.py + tts/)
 numpy
-av
-soxr
 onnxruntime
 kokoro-onnx
 edge-tts
+# Dipakai audio_io.py untuk decode MP3 edge-TTS / konversi output TTS:
+av
+soxr
 
 # Bagian rekan tim (telegram_client.py, stt/, utils/audio_converter.py):
 # telethon / pyrogram, py-tgcalls, silero-vad, faster-whisper / vosk,

@@ -2,7 +2,8 @@
 
 > **Proyek:** Integrasi Voice Recognition & Artificial Intelligence pada Drone (`NLPVoice-C-Drone`)  
 > **Mata Kuliah:** Praktikum Pemrograman Dasar — Prodi Informatika, FTI ITENAS Bandung (2026)  
-> **Target Paket:** `telegram_audio/` (`audio_io.py`, `stt/vad.py`, `stt/transcriber.py`, `tts/kokoro_local.py`, `tts/edge_fallback.py`)  
+> **Target Branch Ini:** `telegram_audio/` (`audio_io.py`, `tts/kokoro_local.py`, `tts/edge_fallback.py`)  
+> **Modul Rekan Tim:** `telegram_client.py`, `stt/vad.py`, `stt/transcriber.py`, `utils/audio_converter.py`  
 > **Referensi Utama:** `docs/PROPOSAL UTS - DRONE.pdf` & `docs/Griya Cinunuk - (Drone Inovation).pdf` (pada branch `main`)
 
 ---
@@ -171,23 +172,23 @@ flowchart TD
 
 Berdasarkan verifikasi dokumentasi resmi masing-masing library terhadap spesifikasi pada Proposal UTS, terdapat **5 temuan teknis penting** yang perlu diputuskan sebelum penulisan kode implementasi penuh:
 
-1. **Bahasa Indonesia pada Kokoro-82M (`kokoro-onnx`) [Risiko Kritis]:**
+1. **Bahasa Indonesia pada Kokoro-82M (`kokoro-onnx`) [Risiko Kritis] — branch ini:**
    - Dokumentasi resmi model upstream **`hexgrad/Kokoro-82M` (v1.0)** menyatakan model ini hanya mendukung 8/9 bahasa utama (Inggris AS/UK, Spanyol, Prancis, Hindi, Italia, Jepang, Mandarin, Portugis Brasil) dan **belum mendukung Bahasa Indonesia secara native**. Walaupun `espeak-ng` mendukung G2P `id`, bobot akustik Kokoro tidak dilatih pada fonem Bahasa Indonesia.
    - **Pilihan Mitigasi:**
      - *Opsi A (Tetap sesuai nama proposal):* Gunakan Kokoro-82M ONNX khusus untuk frasa singkat beraksen/berbahasa Inggris (*pre-cache* RAM) bila disetujui dosen, sementara kalimat umpan balik Bahasa Indonesia dari Haiku 5.5 dialihkan/di-fallback ke **`edge-TTS`** (`id-ID-GadisNeural` / `id-ID-ArdiNeural`).
      - *Opsi B (TTS Lokal Bahasa Indonesia murni offline):* Evaluasi **`piper-tts`** dengan model resmi Bahasa Indonesia **`id_ID-news_tts-medium`** (`22.05 kHz` ONNX) sebagai alternatif/pengganti Kokoro-82M apabila demo wajib memakai suara lokal offline Bahasa Indonesia penuh.
 
-2. **Pilihan Mesin STT Lokal Ringan di Raspberry Pi 5:**
+2. **Pilihan Mesin STT Lokal Ringan di Raspberry Pi 5 — rekan tim:**
    - Proposal menyebut *"STT lokal ringan pada Raspberry Pi 5"* tanpa mengunci satu paket spesifik. Kandidat utama yang mendukung Bahasa Indonesia (`language="id"`) di ARM64 adalah **`faster-whisper`**, **`pywhispercpp`**, dan **`sherpa-onnx` (model Whisper ONNX)**.
    - Perlu pengujian *benchmark* singkat (ukuran model `tiny` vs `base` terkuantisasi `int8`, konsumsi RAM, dan *Real-Time Factor* / RTF pada CPU RPi 5) untuk memastikan akurasi perintah Bahasa Indonesia tetap memadai dengan latensi rendah. *(Catatan: jika memilih `sherpa-onnx`, gunakan model Whisper ONNX dan **bukan** SenseVoice standar karena SenseVoice tidak mendukung Bahasa Indonesia).*
 
-3. **Menghindari Dependensi PyTorch (`torch`) pada Silero VAD:**
+3. **Menghindari Dependensi PyTorch (`torch`) pada Silero VAD — rekan tim:**
    - Paket PyPI `silero-vad` secara historis menarik `torch` kecuali diatur khusus atau langsung menjalankan berkas `silero_vad.onnx` via `onnxruntime` + `numpy`. Untuk menjaga jejak instalasi ringan di RPi 5, disarankan menjalankan **`silero_vad.onnx`** langsung melalui **`onnxruntime`** (atau memakai `silero-vad[onnx-cpu]` jika lingkungan RPi 5 memadai).
 
-4. **Pencegahan *Audio Feedback Loop* / Echo pada Panggilan Dua Arah:**
+4. **Pencegahan *Audio Feedback Loop* / Echo pada Panggilan Dua Arah — integrasi:**
    - Pada moda `call command`, suara TTS yang diputar bot ke dalam Group Voice Chat tidak boleh masuk kembali ke pipeline `vad.py` -> `transcriber.py`. Diperlukan mekanisme *gating*/*muting* sementara selama bot memutar TTS (atau pemisahan *participant stream* pada level `py-tgcalls` / `telegram_client.py`) dengan tetap memberi pengecualian/opsi *barge-in* bila diperlukan untuk perintah darurat.
 
-5. **Penyelarasan Struktur Modul & Pemilihan MTProto Client untuk `py-tgcalls`:**
+5. **Penyelarasan Struktur Modul & Pemilihan MTProto Client untuk `py-tgcalls` — rekan tim:**
    - `py-tgcalls` v2 (`ntgcalls`) secara resmi mendukung **Pyrogram**, **Telethon**, dan **Hydrogram**. Jika `telegram_client.py` memakai fork terbaru seperti **Kurigram**, perlu diuji lebih awal apakah objek kliennya kompatibel langsung dengan konstruktor `PyTgCalls(...)`, atau lebih aman menggunakan **Telethon** / **Hydrogram** yang tercantum resmi pada dokumentasi `py-tgcalls`.
 
 ---
@@ -195,6 +196,8 @@ Berdasarkan verifikasi dokumentasi resmi masing-masing library terhadap spesifik
 ## 6. Daftar Library & Tautan Dokumentasi Web Resmi
 
 ### 6.1 Library Inti Paket `telegram_audio/`
+
+> **Pemilik:** baris VAD/STT/klien Telegram adalah dependensi modul rekan tim; baris TTS dan output audio adalah dependensi branch ini; `onnxruntime` dan `numpy` dipakai bersama.
 
 | Komponen / Submodul | Nama Library (PyPI) | Peran dalam Sistem | Dokumentasi Web Resmi & Repositori | Catatan Teknis & ARM64 (RPi 5) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -209,7 +212,7 @@ Berdasarkan verifikasi dokumentasi resmi masing-masing library terhadap spesifik
 | **Decode Kontainer & Resampling** (`utils/audio_converter.py`) | `av` (PyAV) & `soxr` *(opsional pendamping: `soundfile`)* | Decode `.ogg`/Opus (*voice note*) dan `.mp3` (`edge-tts`) secara in-memory via `av`, serta *resampling* cepat `48 kHz <-> 24 kHz <-> 16 kHz` via `av.AudioResampler` atau `soxr`. | - PyAV Docs: [pyav.org](https://pyav.org/)<br>- PyAV GitHub: [PyAV-Org/PyAV](https://github.com/PyAV-Org/PyAV) \| PyPI: [av](https://pypi.org/project/av/)<br>- SoXR Docs: [python-soxr.readthedocs.io](https://python-soxr.readthedocs.io) \| GitHub: [dofuuz/python-soxr](https://github.com/dofuuz/python-soxr) \| PyPI: [soxr](https://pypi.org/project/soxr/)<br>- SoundFile Docs: [python-soundfile.readthedocs.io](https://python-soundfile.readthedocs.io/) \| PyPI: [soundfile](https://pypi.org/project/soundfile/) | Menggunakan `PyAV` menghindari *overhead* spawning subproses `ffmpeg` berulang untuk tiap frame/pesan suara. `soxr` unggul untuk konversi sample-rate array NumPy berlatensi rendah & mode streaming. |
 | **Buffer Audio & Konkurensi** | `numpy` & Python `asyncio` (Stdlib) | Representasi array PCM `float32`/`int16` serta orkestrasi non-blocking (`asyncio.to_thread`, `Queue`, `Lock`). | - NumPy Docs: [numpy.org/doc/stable](https://numpy.org/doc/stable/)<br>- Python `asyncio`: [docs.python.org/3/library/asyncio.html](https://docs.python.org/3/library/asyncio.html) | Standar industri Python; memastikan kontrak data seragam antar `audio_io.py`, `vad.py`, dan `transcriber.py`. |
 
-### 6.2 Library Penghubung di Lapisan Telegram Client (Referensi Kontrak I/O)
+### 6.2 Library Penghubung di Lapisan Telegram Client — rekan tim (Referensi Kontrak I/O)
 
 Meski implementasi klien Telegram tidak berada di berkas-berkas `telegram_audio/`, `audio_io.py` wajib kompatibel dengan ekosistem MTProto + WebRTC Call berikut:
 
