@@ -1,0 +1,22 @@
+# Environment & Rahasia
+.env
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# File Audio Sementara & Model Lokal
+temp_audio/
+*.ogg
+*.oga
+*.wav
+*.mp3
+
+# Pengaturan Editor & OS
+.vscode/
+.DS_Store
+Thumbs.db
