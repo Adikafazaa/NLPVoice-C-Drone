@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NLPVoice-C-Drone // Telemetry & Edge-Cloud AI Monitor</title>
+  <!-- Google Fonts: Poppins & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-obsidian: #0D0F12;
+      --bg-card: #161A20;
+      --bg-card-hover: #1B2028;
+      --bg-inset: #0B0D10;
+      --border-subtle: #262C36;
+      --border-highlight: #343D4B;
+      --text-primary: #F3F5F8;
+      --text-secondary: #9AA4B2;
+      --text-muted: #646E7D;
+
+      --accent-lime: #75E900;
+      --accent-lime-dim: rgba(117, 233, 0, 0.14);
+      --accent-cyan: #00D4FF;
+      --accent-cyan-dim: rgba(0, 212, 255, 0.14);
+      --accent-amber: #FFB800;
+      --accent-amber-dim: rgba(255, 184, 0, 0.15);
+      --accent-coral: #FF4D4D;
+      --accent-coral-dim: rgba(255, 77, 77, 0.15);
+
+      --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Layout Container */
+    .dashboard-wrapper {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-highlight);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .module-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-inset);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Top Header & System Health Bar */
+    .top-header {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(117, 233, 0, 0.18), rgba(0, 212, 255, 0.12));
+      border: 1px solid rgba(117, 233, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-lime);
+      flex-shrink: 0;
+    }
+
+    .brand-title-group h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-lime-dim);
+      color: var(--accent-lime);
+      border: 1px solid rgba(117, 233, 0, 0.35);
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Simulation Toolbar */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-inset);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-lime {
+      background: var(--accent-lime-dim);
+      border-color: rgba(117, 233, 0, 0.45);
+      color: var(--accent-lime);
+    }
+    .btn-lime:hover {
+      background: rgba(117, 233, 0, 0.24);
+    }
+
+    .btn-cyan {
+      background: var(--accent-cyan-dim);
+      border-color: rgba(0, 212, 255, 0.45);
+      color: var(--accent-cyan);
+    }
+    .btn-cyan:hover {
+      background: rgba(0, 212, 255, 0.24);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber-dim);
+      border-color: rgba(255, 184, 0, 0.45);
+      color: var(--accent-amber);
+    }
+    .btn-amber:hover {
+      background: rgba(255, 184, 0, 0.24);
+    }
+
+    .btn-coral {
+      background: var(--accent-coral-dim);
+      border-color: rgba(255, 77, 77, 0.45);
+      color: var(--accent-coral);
+    }
+    .btn-coral:hover {
+      background: rgba(255, 77, 77, 0.24);
+    }
+
+    /* Health Pills Bar */
+    .health-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .health-pill {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .pulse-dot.lime {
+      background-color: var(--accent-lime);
+      box-shadow: 0 0 8px var(--accent-lime);
+      animation: pulse-lime 2s infinite;
+    }
+
+    .pulse-dot.cyan {
+      background-color: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+      animation: pulse-cyan 2s infinite;
+    }
+
+    .pulse-dot.amber {
+      background-color: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+      animation: pulse-amber 1.4s infinite;
+    }
+
+    .pulse-dot.coral {
+      background-color: var(--accent-coral);
+      box-shadow: 0 0 8px var(--accent-coral);
+    }
+
+    @keyframes pulse-lime {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    @keyframes pulse-cyan {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    @keyframes pulse-amber {
+      0%, 100% { opacity: 1; transform: scale(1.08); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .pill-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-sub {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-status-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .tag-lime { background: var(--accent-lime-dim); color: var(--accent-lime); }
+    .tag-cyan { background: var(--accent-cyan-dim); color: var(--accent-cyan); }
+    .tag-amber { background: var(--accent-amber-dim); color: var(--accent-amber); }
+    .tag-coral { background: var(--accent-coral-dim); color: var(--accent-coral); }
+
+    /* Row 1: Core Flight & MAVLink Telemetry */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .big-metric-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .big-value {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .big-unit {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 3px;
+    }
+
+    .sub-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .mini-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .mini-label {
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .mini-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Battery Progress Bar */
+    .battery-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-inset);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .battery-bar-fill {
+      height: 100%;
+      background: var(--accent-lime);
+      border-radius: 999px;
+      transition: width 0.4s ease, background-color 0.4s ease;
+    }
+
+    /* Attitude Indicator Layout */
+    .attitude-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #horizonCanvas {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 2px solid var(--border-highlight);
+      background: var(--bg-inset);
+      flex-shrink: 0;
+    }
+
+    .attitude-stats {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .att-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .att-row span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .att-row span:last-child {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent-cyan);
+    }
+
+    /* Row 2: 4-Layer Edge-Cloud AI Pipeline Monitor */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      position: relative;
+    }
+
+    .layer-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .layer-card.active-lime {
+      border-color: rgba(117, 233, 0, 0.55);
+      box-shadow: 0 0 18px rgba(117, 233, 0, 0.08);
+    }
+
+    .layer-card.active-cyan {
+      border-color: rgba(0, 212, 255, 0.55);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.08);
+    }
+
+    .layer-card.active-amber {
+      border-color: rgba(255, 184, 0, 0.55);
+      box-shadow: 0 0 18px rgba(255, 184, 0, 0.08);
+    }
+
+    .layer-card.active-coral {
+      border-color: rgba(255, 77, 77, 0.6);
+      box-shadow: 0 0 18px rgba(255, 77, 77, 0.1);
+    }
+
+    .layer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .layer-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .layer-latency {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent-lime);
+    }
+
+    .layer-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .layer-desc {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .layer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+    }
+
+    /* Row 3: Charts & Structured JSON Inspector */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 225px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      position: relative;
+    }
+
+    #telemetryChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* JSON Inspector */
+    .json-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      color: #D8E1EC;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 168px;
+    }
+
+    .json-key { color: var(--accent-cyan); }
+    .json-str { color: var(--accent-lime); }
+    .json-num { color: var(--accent-amber); }
+    .json-err { color: var(--accent-coral); font-weight: 600; }
+
+    .guardrail-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Row 4: Live Command & Event Log Stream */
+    .log-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active, .filter-chip:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-dim);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-inset);
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      text-align: left;
+    }
+
+    thead {
+      background: #12151B;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    th {
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(38, 44, 54, 0.6);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Interactive Command Simulator Input Bar */
+    .command-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .command-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .channel-select, .cmd-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .channel-select:focus, .cmd-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .cmd-input {
+      flex: 1;
+      min-width: 220px;
+      font-family: var(--font-sans);
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+    }
+
+    .preset-btn.danger:hover {
+      border-color: var(--accent-coral);
+      color: var(--accent-coral);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-cyan);
+      color: var(--text-primary);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 99;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 380px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1150px) {
+      .health-pills-grid,
+      .pipeline-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .health-pills-grid,
+      .pipeline-grid {
+        grid-template-columns: 1fr;
+      }
+      .dashboard-wrapper {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-wrapper">
+
+    <!-- TOP HEADER & SYSTEM HEALTH BAR -->
+    <header class="top-header">
+      <div class="header-main-row">
+        <div class="brand-block">
+          <div class="brand-icon" aria-hidden="true">
+            <!-- Drone SVG Icon -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="5" cy="5" r="3" />
+              <circle cx="19" cy="5" r="3" />
+              <circle cx="5" cy="19" r="3" />
+              <circle cx="19" cy="19" r="3" />
+              <line x1="7.2" y1="7.2" x2="10" y2="10" />
+              <line x1="16.8" y1="7.2" x2="14" y2="10" />
+              <line x1="7.2" y1="16.8" x2="10" y2="14" />
+              <line x1="16.8" y1="16.8" x2="14" y2="14" />
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1.2" />
+            </svg>
+          </div>
+          <div class="brand-title-group">
+            <h1>
+              NLPVoice-C-Drone // Ground Telemetry &amp; AI Pipeline Monitor
+              <span class="lab-badge">LAB INFORMATIKA ITENAS</span>
+            </h1>
+            <div class="brand-subtitle">
+              Integrasi Voice Recognition &amp; NLP (Haiku 5.5 + Telegram MTProto + Pixhawk MAVLink) &bull; Companion: Raspberry Pi 5
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation Controls for Testing & Report Screenshots -->
+        <div class="sim-controls">
+          <button id="btnFlightSim" class="btn btn-lime" onclick="toggleFlightSim()">
+            &#9654; Start Flight Sim
+          </button>
+          <button class="btn btn-cyan" onclick="triggerSampleVoiceCommand()">
+            &#9889; Trigger Voice Command
+          </button>
+          <button class="btn btn-coral" onclick="triggerEmergencyStop()">
+            &#128721; Emergency Fast-Path (STOP)
+          </button>
+          <button id="btnFallbackSim" class="btn btn-amber" onclick="toggleFallbackMode()">
+            &#9888;&#65039; Simulate API Timeout / Fallback
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 System Health Status Pills -->
+      <div class="health-pills-grid">
+        <div class="health-pill">
+          <div class="pill-left">
+            <span id="dotPixhawk" class="pulse-dot lime"></span>
+            <div>
+              <div class="pill-title">Pixhawk MAVLink</div>
+              <div id="subPixhawk" class="pill-sub">HEARTBEAT 1Hz &bull; /dev/ttyAMA0</div>
+            </div>
+          </div>
+          <span id="tagPixhawk" class="pill-status-tag tag-lime">CONNECTED</span>
+        </div>
+
+        <div class="health-pill">
+          <div class="pill-left">
+            <span class="pulse-dot cyan"></span>
+            <div>
+              <div class="pill-title">Raspberry Pi 5 (Edge)</div>
+              <div id="subRpi" class="pill-sub">CPU 48.2&deg;C &bull; RAM 34% (ONNX)</div>
+            </div>
+          </div>
+          <span class="pill-status-tag tag-cyan">ONLINE</span>
+        </div>
+
+        <div class="health-pill">
+          <div class="pill-left">
+            <span class="pulse-dot lime"></span>
+            <div>
+              <div class="pill-title">Telegram MTProto</div>
+              <div class="pill-sub">Whitelist Verified &bull; Group VC Ready</div>
+            </div>
+          </div>
+          <span class="pill-status-tag tag-lime">ACTIVE</span>
+        </div>
+
+        <div class="health-pill">
+          <div class="pill-left">
+            <span id="dotNlp" class="pulse-dot cyan"></span>
+            <div>
+              <div class="pill-title">Cloud NLP &amp; TTS Engine</div>
+              <div id="subNlp" class="pill-sub">Haiku 5.5 (~210ms) &bull; Kokoro-82M</div>
+            </div>
+          </div>
+          <span id="tagNlp" class="pill-status-tag tag-cyan">NOMINAL</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ROW 1: CORE FLIGHT & MAVLINK TELEMETRY CARDS -->
+    <section class="telemetry-grid">
+      <!-- Card 1: Flight Mode, Arm Status & Power -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Flight Status &amp; Power</span>
+          <span class="module-tag">drone_controller.py</span>
+        </div>
+        <div class="big-metric-row">
+          <div>
+            <span id="valFlightMode" class="big-value" style="color: var(--accent-lime);">GUIDED</span>
+          </div>
+          <span id="badgeArmStatus" class="pill-status-tag tag-lime">ARMED // HOVER</span>
+        </div>
+        <div class="sub-metrics-grid">
+          <div class="mini-box">
+            <div class="mini-label">Baterai LiPo 4S</div>
+            <div id="valBattery" class="mini-val">16.2 V (86%)</div>
+            <div class="battery-bar-wrap">
+              <div id="batteryFill" class="battery-bar-fill" style="width: 86%;"></div>
+            </div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">Positioning / Optical Flow</div>
+            <div id="valNavLock" class="mini-val" style="color: var(--accent-cyan);">14 Sats / Indoor</div>
+            <div style="font-size: 0.66rem; color: var(--text-muted); margin-top: 4px;">EKF3 Healthy &bull; Lab Safe</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Altitude & Velocity -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Altitude &amp; Kinematics</span>
+          <span class="module-tag">MAVLink GLOBAL_POSITION</span>
+        </div>
+        <div class="big-metric-row">
+          <div>
+            <span id="valAltitude" class="big-value">1.45</span><span class="big-unit">m</span>
+          </div>
+          <span id="badgeCeiling" class="pill-status-tag tag-cyan">CEILING &lt; 2.5m</span>
+        </div>
+        <div class="sub-metrics-grid">
+          <div class="mini-box">
+            <div class="mini-label">Ground / Vertical Speed</div>
+            <div id="valSpeed" class="mini-val">0.35 m/s &bull; 0.00 m/s</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">Heading &amp; Lab Offset</div>
+            <div id="valHeading" class="mini-val">142&deg; SE &bull; +1.2m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Attitude Indicator (Pitch / Roll / Yaw) -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Attitude Horizon (IMU)</span>
+          <span class="module-tag">ATTITUDE 10Hz</span>
+        </div>
+        <div class="attitude-container">
+          <canvas id="horizonCanvas" width="112" height="112"></canvas>
+          <div class="attitude-stats">
+            <div class="att-row">
+              <span>Pitch Angle</span>
+              <span id="valPitch">+1.2&deg;</span>
+            </div>
+            <div class="att-row">
+              <span>Roll Angle</span>
+              <span id="valRoll">-0.5&deg;</span>
+            </div>
+            <div class="att-row">
+              <span>Yaw / Compass</span>
+              <span id="valYaw">142.0&deg;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 2: 4-LAYER EDGE-CLOUD AI PIPELINE MONITOR -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">4-Layer Edge-Cloud AI Pipeline Monitor (Arsitektur Gambar 2.1)</span>
+        <span class="module-tag">main.py &bull; asyncio orchestrator</span>
+      </div>
+
+      <div class="pipeline-grid">
+        <!-- Layer 1 -->
+        <div id="layer1Card" class="layer-card active-cyan">
+          <div class="layer-top">
+            <span class="layer-num">LAPISAN 01 // INPUT &amp; STT</span>
+            <span id="latLayer1" class="layer-latency">385 ms</span>
+          </div>
+          <div class="layer-name">Telegram Handler (MTProto) &amp; Speech-to-Text</div>
+          <div class="layer-desc">
+            Silero VAD (ambang 350–450ms) + STT lokal ringan di Raspberry Pi 5 untuk menangkap perintah suara real-time.
+          </div>
+          <div class="layer-footer">
+            <span style="color: var(--accent-cyan);">telegram_client.py + audio_io.py</span>
+            <span id="badgeInputMode" class="pill-status-tag tag-cyan">CALL COMMAND</span>
+          </div>
+        </div>
+
+        <!-- Layer 2 -->
+        <div id="layer2Card" class="layer-card active-cyan">
+          <div class="layer-top">
+            <span class="layer-num">LAPISAN 02 // AI INTENT</span>
+            <span id="latLayer2" class="layer-latency">214 ms</span>
+          </div>
+          <div class="layer-name">NLP &amp; Respon Kontekstual</div>
+          <div id="descLayer2" class="layer-desc">
+            Cloud API Haiku 5.5 memetakan kalimat alami ke JSON terstruktur, atau bypass Fast-Path lokal untuk perintah darurat.
+          </div>
+          <div class="layer-footer">
+            <span style="color: var(--accent-cyan);">nlp_haiku.py</span>
+            <span id="badgeNlpMode" class="pill-status-tag tag-cyan">HAIKU 5.5 CLOUD</span>
+          </div>
+        </div>
+
+        <!-- Layer 3 -->
+        <div id="layer3Card" class="layer-card active-lime">
+          <div class="layer-top">
+            <span class="layer-num">LAPISAN 03 // SAFETY</span>
+            <span id="latLayer3" class="layer-latency">4 ms</span>
+          </div>
+          <div class="layer-name">Parser, Validasi &amp; Guardrail Keamanan</div>
+          <div id="descLayer3" class="layer-desc">
+            Verifikasi whitelist aksi, batas ketinggian lab (&le; 2.5m), kecepatan aman (&le; 1.0 m/s), dan jarak pergerakan.
+          </div>
+          <div class="layer-footer">
+            <span style="color: var(--accent-lime);">command_validator.py</span>
+            <span id="badgeGuardrail" class="pill-status-tag tag-lime">VALIDATED PASS</span>
+          </div>
+        </div>
+
+        <!-- Layer 4 -->
+        <div id="layer4Card" class="layer-card active-lime">
+          <div class="layer-top">
+            <span class="layer-num">LAPISAN 04 // ACTUATION &amp; TTS</span>
+            <span id="latLayer4" class="layer-latency">42 ms</span>
+          </div>
+          <div class="layer-name">Eksekusi MAVLink &amp; Umpan Balik Suara TTS</div>
+          <div id="descLayer4" class="layer-desc">
+            Eksekusi paralel asyncio: kirim paket MAVLink ke Pixhawk + siarkan audio TTS ke panggilan Telegram.
+          </div>
+          <div class="layer-footer">
+            <span style="color: var(--accent-lime);">drone_controller.py</span>
+            <span id="badgeTtsEngine" class="pill-status-tag tag-lime">Kokoro-82M (RAM)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3: REAL-TIME TELEMETRY CHART & STRUCTURED JSON INSPECTOR -->
+    <section class="analytics-grid">
+      <!-- Left: Altitude & Pipeline Latency Chart -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Real-Time Altitude &amp; End-to-End Latency</span>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <span class="legend-swatch" style="background: var(--accent-lime);"></span>
+              <span>Altitude (m)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-swatch" style="background: var(--accent-cyan);"></span>
+              <span>Pipeline Latency (ms)</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: Structured JSON & Guardrail Inspector -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Structured NLP Payload &amp; Guardrail Inspector</span>
+          <span class="module-tag">nlp_haiku.py &rarr; command_validator.py</span>
+        </div>
+        <div id="jsonInspector" class="json-box"></div>
+        <div id="guardrailBanner" class="guardrail-banner tag-lime">
+          <span>&#10004; GUARDRAIL CHECK: Parameter berada dalam batas aman laboratorium (Alt &le; 2.5m).</span>
+          <span id="totalLatencyPill">Total: 645 ms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 4: LIVE COMMAND & EVENT LOG STREAM -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Live Command &amp; Event Execution Log</span>
+        <div class="log-controls">
+          <button class="filter-chip active" onclick="setLogFilter('ALL', this)">ALL EVENTS</button>
+          <button class="filter-chip" onclick="setLogFilter('CALL', this)">CALL CMD</button>
+          <button class="filter-chip" onclick="setLogFilter('VOICE', this)">VOICE CHAT</button>
+          <button class="filter-chip" onclick="setLogFilter('TEXT', this)">TEXT CMD</button>
+          <button class="filter-chip" onclick="setLogFilter('FAST', this)">FAST-PATH</button>
+          <button class="filter-chip" onclick="setLogFilter('BLOCKED', this)">GUARDRAIL BLOCKED</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu (WIB)</th>
+              <th>Channel</th>
+              <th>Transkripsi / Input Operator</th>
+              <th>Keputusan AI &amp; Guardrail</th>
+              <th>Aksi MAVLink</th>
+              <th>TTS Engine</th>
+              <th>Latensi</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Simulator Input Box -->
+      <div class="command-bar">
+        <div class="command-input-row">
+          <select id="simChannelSelect" class="channel-select" aria-label="Pilih Moda Input Telegram">
+            <option value="CALL">[CALL CMD] Group Voice Chat</option>
+            <option value="VOICE">[VOICE CHAT] Voice Note</option>
+            <option value="TEXT">[TEXT] Telegram Message</option>
+          </select>
+          <input
+            id="simCommandInput"
+            type="text"
+            class="cmd-input"
+            placeholder="Ketik simulasi perintah operator (contoh: 'Naik ke ketinggian satu koma delapan meter lalu tahan posisi')..."
+            onkeydown="if(event.key==='Enter') handleCustomCommand()"
+          />
+          <button class="btn btn-lime" onclick="handleCustomCommand()">
+            Kirim ke Pipeline &rarr;
+          </button>
+        </div>
+
+        <div class="preset-pills">
+          <span>Preset Uji Cepat:</span>
+          <button class="preset-btn" onclick="runPreset('CALL', 'Naik ke ketinggian satu koma delapan meter lalu tahan posisi')">
+            &ldquo;Naik 1.8m lalu tahan posisi&rdquo;
+          </button>
+          <button class="preset-btn" onclick="runPreset('VOICE', 'Geser maju satu meter pelan-pelan')">
+            &ldquo;Maju 1 meter pelan&rdquo;
+          </button>
+          <button class="preset-btn" onclick="runPreset('CALL', 'Stop')">
+            &ldquo;Stop&rdquo; (Fast-Path &lt;15ms)
+          </button>
+          <button class="preset-btn" onclick="runPreset('TEXT', 'Turun dan mendarat sekarang')">
+            &ldquo;Mendarat sekarang&rdquo;
+          </button>
+          <button class="preset-btn danger" onclick="runPreset('CALL', 'Terbang tinggi 15 meter ke atas')">
+            &ldquo;Terbang 15 meter&rdquo; (Uji Guardrail)
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT & INITIAL TELEMETRY DATA
+    // =========================================================================
+    const state = {
+      simRunning: false,
+      fallbackActive: false,
+      flightMode: 'GUIDED',
+      armed: true,
+      batteryPct: 86,
+      batteryVolt: 16.2,
+      altitude: 1.45,
+      targetAltitude: 1.45,
+      groundSpeed: 0.35,
+      verticalSpeed: 0.0,
+      heading: 142,
+      pitch: 1.2,
+      roll: -0.5,
+      cpuTemp: 48.2,
+      ramPct: 34,
+      activeFilter: 'ALL',
+      history: {
+        alt: [0.0, 0.4, 0.9, 1.2, 1.35, 1.45, 1.44, 1.46, 1.45, 1.45, 1.46, 1.45],
+        lat: [610, 640, 595, 680, 620, 645, 14, 630, 615, 650, 625, 645]
+      },
+      logs: [
+        {
+          time: '21:14:52',
+          channel: 'CALL',
+          utterance: 'Maju satu meter terus tahan posisi',
+          decision: 'PASS (MOVE_FORWARD: 1.0m)',
+          mavlink: 'SET_POSITION_TARGET_LOCAL_NED',
+          tts: 'Kokoro-82M (ONNX)',
+          latency: 645,
+          status: 'PASS'
+        },
+        {
+          time: '21:13:40',
+          channel: 'CALL',
+          utterance: 'Terbang tinggi sepuluh meter',
+          decision: 'BLOCKED (Alt 10.0m > Max Lab 2.5m)',
+          mavlink: 'REJECTED // HOLD_HOVER',
+          tts: 'Kokoro-82M (RAM)',
+          latency: 598,
+          status: 'BLOCKED'
+        },
+        {
+          time: '21:12:18',
+          channel: 'FAST',
+          utterance: 'Stop',
+          decision: 'FAST-PATH BYPASS (EMERGENCY_HOVER)',
+          mavlink: 'MAV_CMD_NAV_LOITER_UNLIM',
+          tts: 'Kokoro-82M (Pre-cached)',
+          latency: 12,
+          status: 'FAST'
+        },
+        {
+          time: '21:11:05',
+          channel: 'VOICE',
+          utterance: 'Naik ke ketinggian satu setengah meter',
+          decision: 'PASS (SET_ALTITUDE: 1.5m)',
+          mavlink: 'MAV_CMD_CONDITION_CHANGE_ALT',
+          tts: 'Kokoro-82M (ONNX)',
+          latency: 710,
+          status: 'PASS'
+        },
+        {
+          time: '21:09:44',
+          channel: 'TEXT',
+          utterance: '/arm_and_takeoff 1.2',
+          decision: 'PASS (TAKEOFF: 1.2m)',
+          mavlink: 'MAV_CMD_NAV_TAKEOFF',
+          tts: 'Chat Reply Only',
+          latency: 235,
+          status: 'PASS'
+        }
+      ]
+    };
+
+    const initialPayload = {
+      source_module: 'nlp_haiku.py',
+      input_channel: 'CALL_COMMAND (Group VC)',
+      raw_transcript: 'Maju satu meter terus tahan posisi',
+      intent: 'MOVE_FORWARD',
+      parameters: {
+        distance_m: 1.0,
+        speed_mps: 0.4,
+        hold_after: true
+      },
+      guardrail_validation: {
+        validator: 'command_validator.py',
+        status: 'PASS',
+        indoor_ceiling_ok: true
+      },
+      tts_feedback: 'Siap, drone bergerak maju satu meter lalu menahan posisi.'
+    };
+
+    // =========================================================================
+    // HELPER: TOAST & TIME
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
+    }
+
+    function getCurrentTimeWIB() {
+      const now = new Date();
+      return now.toTimeString().split(' ')[0];
+    }
+
+    // =========================================================================
+    // JSON SYNTAX HIGHLIGHTER
+    // =========================================================================
+    function renderJsonInspector(obj, isBlocked = false, totalLatencyMs = 645, bannerText = null) {
+      const box = document.getElementById('jsonInspector');
+      const jsonStr = JSON.stringify(obj, null, 2);
+      const highlighted = jsonStr
+        .replace(/(".*?"):/g, '<span class="json-key">$1</span>:')
+        .replace(/: (".*?")/g, (match, p1) => {
+          if (p1.includes('BLOCKED') || p1.includes('REJECTED') || p1.includes('TIMEOUT')) {
+            return `: <span class="json-err">${p1}</span>`;
+          }
+          return `: <span class="json-str">${p1}</span>`;
+        })
+        .replace(/: (\d+(\.\d+)?|true|false)/g, ': <span class="json-num">$1</span>');
+
+      box.innerHTML = highlighted;
+
+      const banner = document.getElementById('guardrailBanner');
+      const latPill = document.getElementById('totalLatencyPill');
+      latPill.textContent = `Total: ${totalLatencyMs} ms`;
+
+      if (isBlocked) {
+        banner.className = 'guardrail-banner tag-coral';
+        banner.firstElementChild.innerHTML = bannerText || '&#9888; GUARDRAIL BLOCKED: Parameter melebihi batas aman laboratorium!';
+      } else {
+        banner.className = 'guardrail-banner tag-lime';
+        banner.firstElementChild.innerHTML = bannerText || '&#10004; GUARDRAIL CHECK: Parameter berada dalam batas aman laboratorium (Alt &le; 2.5m).';
+      }
+    }
+
+    // =========================================================================
+    // PIPELINE LAYER UPDATER
+    // =========================================================================
+    function updatePipelineVisuals({
+      inputMode = 'CALL COMMAND',
+      l1Ms = 385,
+      nlpMode = 'HAIKU 5.5 CLOUD',
+      l2Ms = 214,
+      isFastPath = false,
+      guardrailStatus = 'VALIDATED PASS',
+      isBlocked = false,
+      ttsEngine = 'Kokoro-82M (RAM)',
+      l4Ms = 42
+    }) {
+      document.getElementById('badgeInputMode').textContent = inputMode;
+      document.getElementById('latLayer1').textContent = `${l1Ms} ms`;
+
+      const l2Card = document.getElementById('layer2Card');
+      const badgeNlp = document.getElementById('badgeNlpMode');
+      document.getElementById('latLayer2').textContent = `${l2Ms} ms`;
+
+      if (isFastPath) {
+        l2Card.className = 'layer-card active-amber';
+        badgeNlp.className = 'pill-status-tag tag-amber';
+        badgeNlp.textContent = 'FAST-PATH BYPASS';
+      } else if (state.fallbackActive) {
+        l2Card.className = 'layer-card active-amber';
+        badgeNlp.className = 'pill-status-tag tag-amber';
+        badgeNlp.textContent = 'LOCAL FALLBACK';
+      } else {
+        l2Card.className = 'layer-card active-cyan';
+        badgeNlp.className = 'pill-status-tag tag-cyan';
+        badgeNlp.textContent = nlpMode;
+      }
+
+      const l3Card = document.getElementById('layer3Card');
+      const badgeGuard = document.getElementById('badgeGuardrail');
+      if (isBlocked) {
+        l3Card.className = 'layer-card active-coral';
+        badgeGuard.className = 'pill-status-tag tag-coral';
+        badgeGuard.textContent = 'BLOCKED // UNSAFE';
+      } else {
+        l3Card.className = 'layer-card active-lime';
+        badgeGuard.className = 'pill-status-tag tag-lime';
+        badgeGuard.textContent = guardrailStatus;
+      }
+
+      const l4Card = document.getElementById('layer4Card');
+      const badgeTts = document.getElementById('badgeTtsEngine');
+      document.getElementById('latLayer4').textContent = `${l4Ms} ms`;
+      badgeTts.textContent = ttsEngine;
+
+      if (state.fallbackActive || ttsEngine.includes('edge-TTS')) {
+        l4Card.className = 'layer-card active-amber';
+        badgeTts.className = 'pill-status-tag tag-amber';
+      } else if (isBlocked) {
+        l4Card.className = 'layer-card active-coral';
+        badgeTts.className = 'pill-status-tag tag-coral';
+      } else {
+        l4Card.className = 'layer-card active-lime';
+        badgeTts.className = 'pill-status-tag tag-lime';
+      }
+    }
+
+    // =========================================================================
+    // LOG TABLE RENDERING & FILTERING
+    // =========================================================================
+    function renderLogTable() {
+      const tbody = document.getElementById('logTableBody');
+      const filtered = state.logs.filter(item => {
+        if (state.activeFilter === 'ALL') return true;
+        if (state.activeFilter === 'BLOCKED') return item.status === 'BLOCKED';
+        return item.channel === state.activeFilter;
+      });
+
+      tbody.innerHTML = filtered.map(row => {
+        let chBadge = 'tag-cyan';
+        if (row.channel === 'FAST') chBadge = 'tag-amber';
+        if (row.channel === 'TEXT') chBadge = 'tag-lime';
+
+        let decColor = 'var(--accent-lime)';
+        if (row.status === 'BLOCKED') decColor = 'var(--accent-coral)';
+        if (row.status === 'FAST') decColor = 'var(--accent-amber)';
+
+        return `
+          <tr>
+            <td class="mono" style="color: var(--text-secondary); white-space: nowrap;">${row.time}</td>
+            <td><span class="pill-status-tag ${chBadge}">[${row.channel}]</span></td>
+            <td style="font-weight: 500;">&ldquo;${row.utterance}&rdquo;</td>
+            <td class="mono" style="color: ${decColor}; font-size: 0.72rem;">${row.decision}</td>
+            <td class="mono" style="color: var(--accent-cyan); font-size: 0.71rem;">${row.mavlink}</td>
+            <td class="mono" style="font-size: 0.71rem; color: var(--text-secondary);">${row.tts}</td>
+            <td class="mono" style="font-weight: 600; white-space: nowrap;">${row.latency} ms</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setLogFilter(filter, btnEl) {
+      state.activeFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderLogTable();
+    }
+
+    // =========================================================================
+    // COMMAND PARSER & SIMULATOR ENGINE
+    // =========================================================================
+    function processSimulatedCommand(channel, rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+
+      const lower = text.toLowerCase();
+      const timeStr = getCurrentTimeWIB();
+      const l1Ms = channel === 'TEXT' ? 18 : Math.floor(355 + Math.random() * 65);
+      const ttsUsed = state.fallbackActive
+        ? 'edge-TTS (Fallback)'
+        : (channel === 'TEXT' ? 'Chat + Kokoro-82M' : 'Kokoro-82M (ONNX)');
+
+      // 1. Check Emergency Fast-Path (1-2 kata darurat)
+      if (['stop', 'berhenti', 'hover', 'diam'].includes(lower)) {
+        const totalMs = 11 + Math.floor(Math.random() * 5);
+        state.flightMode = 'LOITER';
+        state.groundSpeed = 0.0;
+        state.verticalSpeed = 0.0;
+
+        const payload = {
+          source_module: 'main.py (Fast-Path Local Intercept)',
+          input_channel: channel,
+          raw_transcript: text,
+          intent: 'EMERGENCY_HOVER',
+          cloud_api_bypassed: true,
+          guardrail_validation: { status: 'PASS_IMMEDIATE' },
+          tts_feedback: 'Darurat diterima, drone berhenti dan menahan posisi!'
+        };
+
+        renderJsonInspector(payload, false, totalMs, '&#9889; FAST-PATH AKTIF: Bypass Cloud API Haiku 5.5 untuk respon darurat < 15ms.');
+        updatePipelineVisuals({
+          inputMode: `${channel} CMD`,
+          l1Ms: 6,
+          l2Ms: 0,
+          isFastPath: true,
+          guardrailStatus: 'FAST-PATH PASS',
+          isBlocked: false,
+          ttsEngine: 'Kokoro-82M (Pre-cached RAM)',
+          l4Ms: 6
+        });
+
+        state.logs.unshift({
+          time: timeStr,
+          channel: 'FAST',
+          utterance: text,
+          decision: 'FAST-PATH BYPASS (EMERGENCY_HOVER)',
+          mavlink: 'MAV_CMD_NAV_LOITER_UNLIM',
+          tts: 'Kokoro-82M (RAM)',
+          latency: totalMs,
+          status: 'FAST'
+        });
+
+        pushChartData(state.altitude, totalMs);
+        updateTelemetryDOM();
+        renderLogTable();
+        showToast(`Fast-Path Emergency Stop dieksekusi dalam ${totalMs} ms!`);
+        return;
+      }
+
+      // 2. Parse numbers for altitude/distance safety guardrail check
+      const numMatch = lower.match(/(\d+(\.\d+)?)/);
+      let requestedVal = numMatch ? parseFloat(numMatch[1]) : 1.5;
+      if (lower.includes('satu setengah') || lower.includes('satu koma lima')) requestedVal = 1.5;
+      if (lower.includes('satu koma delapan')) requestedVal = 1.8;
+
+      const l2Ms = state.fallbackActive ? 1450 : Math.floor(195 + Math.random() * 45);
+      const totalMs = l1Ms + l2Ms + 42;
+
+      // Unsafe altitude / distance check (> 2.5m ceiling or > 5m indoor lab range)
+      const isClimb = lower.includes('naik') || lower.includes('tinggi') || lower.includes('atas');
+      const isLand = lower.includes('turun') || lower.includes('mendarat') || lower.includes('land');
+
+      if ((isClimb && requestedVal > 2.5) || requestedVal > 5.0) {
+        const payload = {
+          source_module: 'nlp_haiku.py',
+          input_channel: channel,
+          raw_transcript: text,
+          intent: isClimb ? 'SET_ALTITUDE' : 'MOVE_DISTANCE',
+          parameters: { target_value_m: requestedVal },
+          guardrail_validation: {
+            validator: 'command_validator.py',
+            status: 'BLOCKED',
+            reason: `Nilai ${requestedVal}m melampaui batas aman indoor lab (Max Alt: 2.5m)`
+          },
+          tts_feedback: `Perintah ditolak. Batas aman ketinggian laboratorium adalah dua koma lima meter.`
+        };
+
+        renderJsonInspector(
+          payload,
+          true,
+          totalMs,
+          `&#128721; GUARDRAIL BLOCKED: Target ${requestedVal}m melampaui batas aman indoor (Max 2.5m).`
+        );
+
+        updatePipelineVisuals({
+          inputMode: `${channel} CMD`,
+          l1Ms,
+          l2Ms,
+          isFastPath: false,
+          isBlocked: true,
+          ttsEngine: ttsUsed,
+          l4Ms: 38
+        });
+
+        state.logs.unshift({
+          time: timeStr,
+          channel,
+          utterance: text,
+          decision: `BLOCKED (${requestedVal}m > Max Lab 2.5m)`,
+          mavlink: 'REJECTED // HOLD_HOVER',
+          tts: ttsUsed,
+          latency: totalMs,
+          status: 'BLOCKED'
+        });
+
+        pushChartData(state.altitude, totalMs);
+        renderLogTable();
+        showToast(`Guardrail memblokir perintah (${requestedVal}m > batas aman lab 2.5m)!`);
+        return;
+      }
+
+      // 3. Valid Command Execution
+      let intent = 'MOVE_FORWARD';
+      let mavCmd = 'SET_POSITION_TARGET_LOCAL_NED';
+      let ttsReply = `Siap, drone bergerak maju ${requestedVal} meter dengan aman.`;
+
+      if (isLand) {
+        intent = 'LAND';
+        mavCmd = 'MAV_CMD_NAV_LAND';
+        state.targetAltitude = 0.0;
+        state.flightMode = 'LAND';
+        state.groundSpeed = 0.0;
+        ttsReply = 'Memulai prosedur pendaratan otomatis di titik saat ini.';
+      } else if (isClimb) {
+        intent = 'SET_ALTITUDE';
+        mavCmd = 'MAV_CMD_CONDITION_CHANGE_ALT';
+        state.targetAltitude = Math.min(2.5, Math.max(0.5, requestedVal));
+        state.flightMode = 'GUIDED';
+        state.armed = true;
+        ttsReply = `Menyesuaikan ketinggian drone ke ${state.targetAltitude} meter.`;
+      } else {
+        state.flightMode = 'GUIDED';
+        state.armed = true;
+        state.groundSpeed = 0.42;
+        state.heading = (state.heading + 12) % 360;
+      }
+
+      const payload = {
+        source_module: state.fallbackActive ? 'local_fallback_parser.py' : 'nlp_haiku.py',
+        input_channel: channel,
+        raw_transcript: text,
+        intent,
+        parameters: {
+          value_m: isLand ? 0 : requestedVal,
+          speed_mps: 0.4
+        },
+        guardrail_validation: {
+          validator: 'command_validator.py',
+          status: 'PASS',
+          indoor_ceiling_ok: true
+        },
+        tts_feedback: ttsReply
+      };
+
+      renderJsonInspector(payload, false, totalMs);
+      updatePipelineVisuals({
+        inputMode: `${channel} CMD`,
+        l1Ms,
+        l2Ms,
+        isFastPath: false,
+        guardrailStatus: 'VALIDATED PASS',
+        isBlocked: false,
+        ttsEngine: ttsUsed,
+        l4Ms: 42
+      });
+
+      state.logs.unshift({
+        time: timeStr,
+        channel,
+        utterance: text,
+        decision: `PASS (${intent})`,
+        mavlink: mavCmd,
+        tts: ttsUsed,
+        latency: totalMs,
+        status: 'PASS'
+      });
+
+      pushChartData(state.targetAltitude, totalMs);
+      updateTelemetryDOM();
+      renderLogTable();
+      showToast(`Perintah "${intent}" tervalidasi & dikirim ke Pixhawk (${totalMs} ms).`);
+    }
+
+    function handleCustomCommand() {
+      const channel = document.getElementById('simChannelSelect').value;
+      const input = document.getElementById('simCommandInput');
+      if (!input.value.trim()) return;
+      processSimulatedCommand(channel, input.value);
+      input.value = '';
+    }
+
+    function runPreset(channel, text) {
+      document.getElementById('simChannelSelect').value = channel;
+      processSimulatedCommand(channel, text);
+    }
+
+    function triggerSampleVoiceCommand() {
+      const samples = [
+        ['CALL', 'Naik ke ketinggian satu koma delapan meter lalu tahan posisi'],
+        ['VOICE', 'Geser maju satu meter pelan-pelan'],
+        ['CALL', 'Terbang tinggi 15 meter ke atas']
+      ];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      runPreset(pick[0], pick[1]);
+    }
+
+    function triggerEmergencyStop() {
+      runPreset('CALL', 'Stop');
+    }
+
+    function toggleFallbackMode() {
+      state.fallbackActive = !state.fallbackActive;
+      const btn = document.getElementById('btnFallbackSim');
+      const dotNlp = document.getElementById('dotNlp');
+      const subNlp = document.getElementById('subNlp');
+      const tagNlp = document.getElementById('tagNlp');
+
+      if (state.fallbackActive) {
+        btn.innerHTML = '&#9989; Restore Cloud Haiku 5.5';
+        dotNlp.className = 'pulse-dot amber';
+        subNlp.textContent = 'API Timeout -> Local Guardrail & edge-TTS';
+        tagNlp.className = 'pill-status-tag tag-amber';
+        tagNlp.textContent = 'FALLBACK ACTIVE';
+        showToast('Simulasi API Timeout aktif: Sistem beralih otomatis ke edge-TTS & safe hover.');
+      } else {
+        btn.innerHTML = '&#9888;&#65039; Simulate API Timeout / Fallback';
+        dotNlp.className = 'pulse-dot cyan';
+        subNlp.textContent = 'Haiku 5.5 (~210ms) • Kokoro-82M';
+        tagNlp.className = 'pill-status-tag tag-cyan';
+        tagNlp.textContent = 'NOMINAL';
+        showToast('Koneksi Cloud Haiku 5.5 & Kokoro-82M ONNX pulih normal.');
+      }
+    }
+
+    // =========================================================================
+    // LIVE FLIGHT SIMULATION LOOP & TELEMETRY RENDERING
+    // =========================================================================
+    function toggleFlightSim() {
+      state.simRunning = !state.simRunning;
+      const btn = document.getElementById('btnFlightSim');
+      if (state.simRunning) {
+        btn.innerHTML = '&#9208; Pause Flight Sim';
+        showToast('Simulasi telemetri MAVLink 10Hz berjalan.');
+      } else {
+        btn.innerHTML = '&#9654; Start Flight Sim';
+        showToast('Simulasi telemetri dijeda.');
+      }
+    }
+
+    function updateTelemetryDOM() {
+      // Smooth altitude approach
+      const diff = state.targetAltitude - state.altitude;
+      if (Math.abs(diff) > 0.01) {
+        state.verticalSpeed = Math.sign(diff) * Math.min(Math.abs(diff), 0.15);
+        state.altitude += state.verticalSpeed * 0.4;
+      } else {
+        state.verticalSpeed = 0.0;
+        if (state.altitude > 0.1 && state.simRunning) {
+          state.altitude = state.targetAltitude + (Math.random() - 0.5) * 0.03;
+        }
+      }
+
+      if (state.altitude <= 0.05 && state.flightMode === 'LAND') {
+        state.altitude = 0.0;
+        state.armed = false;
+        state.flightMode = 'DISARMED';
+      }
+
+      // Mode & Arm
+      const elMode = document.getElementById('valFlightMode');
+      const elArm = document.getElementById('badgeArmStatus');
+      elMode.textContent = state.flightMode;
+
+      if (!state.armed) {
+        elMode.style.color = 'var(--text-secondary)';
+        elArm.className = 'pill-status-tag tag-cyan';
+        elArm.textContent = 'DISARMED // LANDED';
+      } else if (state.flightMode === 'LOITER') {
+        elMode.style.color = 'var(--accent-amber)';
+        elArm.className = 'pill-status-tag tag-amber';
+        elArm.textContent = 'ARMED // LOITER HOLD';
+      } else {
+        elMode.style.color = 'var(--accent-lime)';
+        elArm.className = 'pill-status-tag tag-lime';
+        elArm.textContent = 'ARMED // GUIDED';
+      }
+
+      // Battery & RPi
+      document.getElementById('valBattery').textContent = `${state.batteryVolt.toFixed(1)} V (${Math.round(state.batteryPct)}%)`;
+      document.getElementById('batteryFill').style.width = `${state.batteryPct}%`;
+      document.getElementById('subRpi').textContent = `CPU ${state.cpuTemp.toFixed(1)}°C • RAM ${state.ramPct}% (ONNX)`;
+
+      // Altitude & Speed
+      document.getElementById('valAltitude').textContent = state.altitude.toFixed(2);
+      document.getElementById('valSpeed').textContent = `${state.groundSpeed.toFixed(2)} m/s • ${state.verticalSpeed.toFixed(2)} m/s`;
+      document.getElementById('valHeading').textContent = `${Math.round(state.heading)}° SE • +1.2m`;
+
+      // Attitude
+      document.getElementById('valPitch').textContent = `${state.pitch >= 0 ? '+' : ''}${state.pitch.toFixed(1)}°`;
+      document.getElementById('valRoll').textContent = `${state.roll >= 0 ? '+' : ''}${state.roll.toFixed(1)}°`;
+      document.getElementById('valYaw').textContent = `${state.heading.toFixed(1)}°`;
+
+      drawHorizonGauge(state.pitch, state.roll);
+    }
+
+    // =========================================================================
+    // CANVAS 1: ARTIFICIAL HORIZON (PITCH / ROLL)
+    // =========================================================================
+    function drawHorizonGauge(pitch, roll) {
+      const canvas = document.getElementById('horizonCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, cx - 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.translate(cx, cy);
+      ctx.rotate((roll * Math.PI) / 180);
+      const pitchOffset = pitch * 2.2;
+
+      // Sky
+      ctx.fillStyle = '#132638';
+      ctx.fillRect(-w, -h + pitchOffset, w * 2, h);
+
+      // Ground
+      ctx.fillStyle = '#1E241B';
+      ctx.fillRect(-w, pitchOffset, w * 2, h);
+
+      // Horizon Line
+      ctx.strokeStyle = '#75E900';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-w, pitchOffset);
+      ctx.lineTo(w, pitchOffset);
+      ctx.stroke();
+
+      // Pitch ladder ticks
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1;
+      [-20, -10, 10, 20].forEach(deg => {
+        const y = pitchOffset + deg * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-14, y);
+        ctx.lineTo(14, y);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+
+      // Fixed Aircraft Crosshair
+      ctx.strokeStyle = '#00D4FF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, cy);
+      ctx.lineTo(cx - 8, cy);
+      ctx.moveTo(cx + 8, cy);
+      ctx.lineTo(cx + 24, cy);
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // CANVAS 2: REAL-TIME ALTITUDE & LATENCY LINE CHART
+    // =========================================================================
+    function pushChartData(altVal, latVal) {
+      state.history.alt.push(altVal);
+      state.history.lat.push(latVal);
+      if (state.history.alt.length > 16) {
+        state.history.alt.shift();
+        state.history.lat.shift();
+      }
+      drawTelemetryChart();
+    }
+
+    function drawTelemetryChart() {
+      const canvas = document.getElementById('telemetryChart');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = (rect.width - 20) * dpr;
+      canvas.height = (rect.height - 20) * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width - 20;
+      const h = rect.height - 20;
+      const padL = 36;
+      const padR = 42;
+      const padT = 14;
+      const padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = '#262C36';
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#646E7D';
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        // Left Y-axis: Altitude (0 - 2.5m)
+        const altLabel = (2.5 - (2.5 / 4) * i).toFixed(1) + 'm';
+        ctx.fillText(altLabel, 2, y + 3);
+
+        // Right Y-axis: Latency (0 - 1000ms)
+        const latLabel = Math.round(1000 - (1000 / 4) * i) + 'ms';
+        ctx.fillText(latLabel, padL + plotW + 6, y + 3);
+      }
+
+      const len = state.history.alt.length;
+      if (len < 2) return;
+      const stepX = plotW / (len - 1);
+
+      // Draw Latency Line (Cyan)
+      ctx.strokeStyle = '#00D4FF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      state.history.lat.forEach((val, idx) => {
+        const clamped = Math.min(1000, Math.max(0, val));
+        const x = padL + idx * stepX;
+        const y = padT + plotH - (clamped / 1000) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Draw Altitude Line (Lime) + Area Fill
+      ctx.strokeStyle = '#75E900';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      state.history.alt.forEach((val, idx) => {
+        const clamped = Math.min(2.5, Math.max(0, val));
+        const x = padL + idx * stepX;
+        const y = padT + plotH - (clamped / 2.5) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Points on Altitude
+      ctx.fillStyle = '#75E900';
+      state.history.alt.forEach((val, idx) => {
+        const clamped = Math.min(2.5, Math.max(0, val));
+        const x = padL + idx * stepX;
+        const y = padT + plotH - (clamped / 2.5) * plotH;
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // =========================================================================
+    // INITIALIZATION & PERIODIC TICK
+    // =========================================================================
+    window.addEventListener('resize', drawTelemetryChart);
+
+    window.onload = function () {
+      renderJsonInspector(initialPayload, false, 645);
+      renderLogTable();
+      updateTelemetryDOM();
+      drawTelemetryChart();
+
+      setInterval(() => {
+        if (!state.simRunning) return;
+
+        // Subtle realistic IMU & companion fluctuations
+        state.pitch = (Math.random() - 0.5) * 3.2;
+        state.roll = (Math.random() - 0.5) * 3.0;
+        if (state.armed) {
+          state.batteryPct = Math.max(20, state.batteryPct - 0.04);
+          state.batteryVolt = 14.0 + (state.batteryPct / 100) * 2.6;
+          state.cpuTemp = 47.8 + Math.random() * 1.4;
+        }
+
+        updateTelemetryDOM();
+        pushChartData(state.altitude, state.history.lat[state.history.lat.length - 1]);
+      }, 900);
+    };
+  </script>
+  <script src="/static/live.js"></script>
+</body>
+</html>
