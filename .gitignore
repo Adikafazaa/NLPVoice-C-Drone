@@ -2,3 +2,6 @@
 .env
 __pycache__/
 *.pyc
+
+dekomposisi_command_validator.txt
+penjelasan_modul_nlp_validator.txt
