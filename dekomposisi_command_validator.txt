@@ -1,0 +1,41 @@
+DEKOMPOSISI MODUL: command_validator.py
+=======================================
+
+1. Kontrak Input & Output
+-------------------------
+- Input: dict hasil nlp_haiku.parse_command() dengan format:
+  {"action": str, "params": dict, "reply": str}
+
+- Output: dict terstandarisasi:
+  {
+      "valid": bool,      # True jika lolos, False jika ditolak
+      "action": str,      # Nama aksi (atau "rejected" jika ditolak)
+      "params": dict,     # Parameter yang sudah dinormalisasi/divalidasi
+      "reply": str        # Pesan konfirmasi (jika valid) atau alasan penolakan (jika ditolak)
+  }
+
+2. Konstanta Batas Aman Lab (Guardrails)
+----------------------------------------
+- ALLOWED_ACTIONS   : {"takeoff", "move", "rotate", "hover", "land"} ("unknown" otomatis ditolak)
+- MOVE_DIRECTIONS   : {"up", "down", "left", "right", "forward", "backward"}
+- ROTATE_DIRECTIONS : {"cw", "ccw"}
+- Batas Parameter:
+  * takeoff -> altitude : 0.5 m s.d. 2.5 m (default 1.0)
+  * move    -> distance : 0.2 m s.d. 3.0 m (default 1.0)
+  * rotate  -> angle    : 1 deg s.d. 360 deg (default 90)
+
+3. Alur / Sub-fungsi Validasi
+-----------------------------
+1) Validasi Struktur & Aksi (_validate_action):
+   - Pastikan input adalah dict dan memiliki key "action".
+   - Jika action == "unknown" atau tidak ada di ALLOWED_ACTIONS -> tolak dengan pesan informatif.
+
+2) Validasi Parameter per Aksi:
+   - _validate_takeoff(params): cek altitude bertipe angka (bukan bool) dan berada dalam rentang aman.
+   - _validate_move(params): cek direction ada di MOVE_DIRECTIONS, serta distance dalam rentang aman.
+   - _validate_rotate(params): cek direction ada di ROTATE_DIRECTIONS, serta angle dalam rentang aman.
+   - hover & land: langsung lolos, params dinormalisasi menjadi {}.
+
+3) Helper Penolakan (_reject(reason)):
+   - Mengembalikan {"valid": False, "action": "rejected", "params": {}, "reply": reason}
+   - Memastikan main.py tidak meneruskan perintah ke drone_controller.py dan tetap bisa membacakan alasan penolakan via TTS.
