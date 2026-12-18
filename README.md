@@ -1,7 +1,4 @@
-# Divisi Pemrosesan NLP & Validasi (`NLPVoice-C-Drone`)
-
-**Penanggung Jawab:** Akhdan Ibrahim (152025065)  
-**Branch:** `Akhdan/nlp_voice`
+# Pemrosesan NLP & Validasi (`NLPVoice-C-Drone`)
 
 Modul ini bertugas sebagai **otak penerjemah** dan **filter keamanan (*guardrail*)** pada sistem kendali drone laboratorium berbasis suara & AI: menerima teks perintah operator, mengubahnya menjadi instruksi JSON terstruktur via **Cloud API Haiku 5.5**, lalu memvalidasi keamanannya sebelum diteruskan ke mikrokontroler **Pixhawk**.
 
