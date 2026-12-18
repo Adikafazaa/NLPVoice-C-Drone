@@ -230,3 +230,22 @@ Format JSON yang dikirimkan dari `main.py` ke antarmuka web melalui WebSocket se
   }
 }
 ```
+
+---
+
+## 4. Mekanisme Penanganan Galat (*Error Handling* & *Fallback*)
+
+1. **Audio Tidak Jelas / Kosong:** `audio_io.py` mengabaikan siklus dan meminta operator mengulang perintah tanpa mengirim sinyal ke drone.
+2. **Timeout / Kegagalan API Haiku 5.5:** `nlp_haiku.py` (timeout 4 detik) menangkap `APITimeoutError` / `APIConnectionError` / `APIError` dan mengembalikan aksi `hover` agar drone tetap diam aman di tempat.
+3. **Perintah Tidak Valid / Melebihi Batas Aman:** `command_validator.py` menolak perintah (`valid: False`, `action: "rejected"`) dan mengembalikan pesan alasan yang informatif untuk dibacakan via TTS.
+4. **Otorisasi Pengguna (User Whitelist):** `telegram_client.py` menolak pesan atau panggilan dari ID Telegram yang tidak terdaftar sebelum masuk ke tahap NLP.
+5. **Gangguan Koneksi Raspberry Pi 5 – Pixhawk:** Jika *heartbeat* MAVLink terputus, `drone_controller.py` menahan instruksi baru dan mengirim peringatan status ke Telegram operator.
+6. **Fallback Sintesis Suara (TTS):** Jika mesin utama **Kokoro-82M (ONNX)** gagal, `audio_io.py` otomatis beralih ke **edge-TTS** (serta tetap mengirim balasan teks ke chat Telegram).
+
+---
+
+## 5. Panduan Setup & Pengujian Lokal (Divisi NLP & Validasi)
+
+1. Salin `.env.example` menjadi `.env` lalu isi `ANTHROPIC_API_KEY` dan `HAIKU_MODEL`.
+2. Aktifkan *virtual environment* dan pasang dependensi (`anthropic`, `python-dotenv`).
+3. Uji integrasi `nlp_haiku.py` dan `command_validator.py` secara lokal sebelum digabungkan ke `main.py`.
